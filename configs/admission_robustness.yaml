@@ -1,0 +1,59 @@
+admission_robustness:
+  protocol_version: admission_robustness_v1
+  evidence_tier: PREDECLARED_MECHANISM_ROBUSTNESS
+  base_seed: 2026080901
+
+  compiler:
+    difficulties: [Easy, Medium, Hard, Extreme]
+    invalid_cases_per_difficulty: 300
+    valid_cases_per_difficulty: 120
+    support_threshold: 5
+    confidence_level: 0.95
+    timing_repeats: 25
+
+  canonicalization:
+    rules_per_world: 12
+    variants_per_rule: 8
+    negative_controls_per_rule: 3
+
+  ablation:
+    difficulties: [Easy, Medium, Hard]
+    worlds_per_difficulty: 4
+    world_seed_stride: 1009
+    refit_budget: 4
+    semantic_alias_count: 8
+    bootstrap_repeats: 5000
+    bootstrap_seed: 2026080917
+    confidence_level: 0.95
+
+  mln:
+    regularization_strength: 0.05
+    max_iterations: 150
+    convergence_tolerance: 0.0000001
+    exact_inference_max_atoms: 8
+    gibbs_burn_in: 80
+    gibbs_samples: 160
+    gibbs_thinning: 2
+
+  objective:
+    lambda_rob: 0.5
+    worst_alpha: 0.34
+    complexity_penalty_weight: 0.003
+    rule_count_weight: 1.0
+    literal_count_weight: 0.12
+    depth_weight: 0.08
+
+  baseline:
+    beam_width: 3
+    greedy_branch_width: 3
+    ranker_samples_per_world: 8
+    ranker_l2: 0.1
+
+  source_inputs:
+    interface_records: raw_data/audits/interface/interface_records.csv
+    interface_mask_stress: raw_data/audits/interface/interface_mask_stress.csv
+    interface_malformed_schema: raw_data/audits/interface/interface_malformed_schema.csv
+    source_pool_results: raw_data/evidence_upgrade/sources/source_pool_results.csv
+    anyburl_proposal_summary: raw_data/reviewer_extension/anyburl/proposal_summary.csv
+    anyburl_proposal_mapping: raw_data/reviewer_extension/anyburl/proposal_mapping.csv
+    reviewer_final_results: raw_data/reviewer_extension/cross_family/final_results.csv

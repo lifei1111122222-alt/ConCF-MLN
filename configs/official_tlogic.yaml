@@ -1,0 +1,27 @@
+official_tlogic:
+  protocol_version: official_tlogic_end_to_end_v1
+  evidence_tier: EXTERNAL_OFFICIAL_ENDPOINT_BASELINE
+  base_seed: 2026080901
+  external_repository:
+    url: https://github.com/liu-yushan/TLogic.git
+    commit: 9f6ffa3cc5c112226dc2537983b6bb33d4ef295e
+    source_dir: external_adapters/tlogic
+    python_executable: external_adapters/tlogic/.venv/Scripts/python.exe
+    dependencies:
+      numpy: 1.24.4
+      pandas: 1.5.3
+      joblib: 1.2.0
+  runner:
+    rule_lengths: [1, 2, 3]
+    num_walks: 200
+    transition_distribution: exp
+    num_processes: 4
+    seed: 12
+    top_k: 20
+  datasets:
+    - dataset_id: icews14
+      display_name: ICEWS14
+      window: 0
+    - dataset_id: icews0515
+      display_name: ICEWS05-15
+      window: 1000

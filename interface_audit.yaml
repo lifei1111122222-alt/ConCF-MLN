@@ -1,0 +1,30 @@
+interface_audit:
+  base_world_seed: 20261101
+  difficulty: Medium
+  groups_per_seed: 20
+  seed_count: 25
+  seed_stride: 1009
+  malformed_schema_cases_per_seed: 1
+  llm:
+    model_id: Qwen/Qwen2.5-3B-Instruct
+    model_revision: a1d308dfcc03e09da285d49d912439a655a571e8
+    generation_mode: strict_single_object_exact_copy
+    do_sample: false
+    temperature: 0.2
+    top_p: 0.9
+    max_new_tokens: 192
+  mln:
+    regularization_strength: 0.05
+    max_iterations: 150
+    convergence_tolerance: 0.0000001
+    exact_inference_max_atoms: 8
+    gibbs_burn_in: 80
+    gibbs_samples: 160
+    gibbs_thinning: 2
+  objective:
+    lambda_rob: 0.5
+    worst_alpha: 0.34
+    complexity_penalty_weight: 0.003
+    rule_count_weight: 1.0
+    literal_count_weight: 0.12
+    depth_weight: 0.08

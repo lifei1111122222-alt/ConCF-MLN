@@ -1,0 +1,209 @@
+# Sole current experiment configuration.
+rigorous_experiment:
+  protocol_version: native_mln_actor_critic
+  evidence_tier: PREREGISTERED_CONFIRMATION
+  confirmation_suite_id: confirmation_20260917
+  world_count_per_difficulty: 25
+  train_worlds_per_difficulty: 10
+  validation_worlds_per_difficulty: 5
+  test_worlds_per_difficulty: 10
+  difficulties: [Easy, Medium, Hard]
+  algorithm_seeds: [2026, 3026, 4026, 5026, 6026]
+  base_world_seed: 20260917
+  max_steps_per_episode: 8
+  episodes_per_training_world: 4
+  actor_critic:
+    hidden_dim: 64
+    actor_learning_rate: 0.003
+    critic_learning_rate: 0.005
+    gamma: 0.95
+    n_step: 3
+    entropy_coefficient: 0.01
+    value_coefficient: 0.5
+    max_grad_norm: 1.0
+    temperature: 1.0
+    normalize_advantages: true
+    shuffle_worlds_each_epoch: true
+    evaluation_action_selection: sample
+    evaluation_branch_width: 1
+  mln:
+    backend: native_grounded_mln_pseudolikelihood
+    optimizer: scipy_L-BFGS-B
+    regularization_strength: 0.05
+    max_iterations: 150
+    convergence_tolerance: 0.0000001
+    exact_inference_max_atoms: 8
+    gibbs_burn_in: 80
+    gibbs_samples: 160
+    gibbs_thinning: 2
+  objective:
+    lambda_rob: 0.5
+    worst_alpha: 0.34
+    complexity_penalty_weight: 0.003
+    rule_count_weight: 1.0
+    literal_count_weight: 0.12
+    depth_weight: 0.08
+  necessity:
+    context_subset_count: 4
+    context_seed: 10026
+    bootstrap_repeats: 1000
+    bootstrap_seed: 11026
+    confidence_level: 0.95
+    retain_threshold: 0.0
+    context_inclusion_probability: 0.5
+  baselines:
+    beam_width: 3
+    greedy_branch_width: 3
+    ranker_samples_per_world: 8
+    ranker_l2: 0.1
+  ledger_root: raw_data
+  external_adapter_root: raw_data/baselines/external
+
+# Bounded, end-to-end public relation-task pilot. These results are explicitly
+# labelled as pilot evidence and do not replace a broader real-data benchmark.
+real_task_pilot:
+  datasets: [Kinships, Nations, CoDEx-S, FB15k-237, WN18RR, UMLS, DBpedia50]
+  tasks_per_dataset: 2
+  target_selection_protocol: training_frequency_with_validation_eligibility_no_frozen_test_selection
+  algorithm_seeds: [2026, 3026, 4026, 5026, 6026, 7026, 8026, 9026, 10026, 11026]
+  base_seed: 20261201
+  min_validation_positive: 8
+  # Four positives per frozen ID/OOD half; this is not a target-selection input.
+  min_test_positive: 8
+  max_positive_per_role:
+    D_gen: 96
+    D_pol: 48
+    D_val: 24
+    D_id_test: 24
+    D_ood_test: 24
+  network_atom_count: 8
+  body_relation_count: 5
+  body_relation_selection_protocol: d_gen_feature_association_ranked_with_target_inverse
+  body_relation_feature_protocol: bidirectional_direct_self_and_mixed_path
+  candidate_count: 24
+  candidate_selection_protocol: support_stratified_by_kind
+  support_threshold: 0.01
+  refit_budget: 4
+  actor_critic:
+    hidden_dim: 64
+    actor_learning_rate: 0.003
+    critic_learning_rate: 0.005
+    gamma: 0.95
+    n_step: 3
+    entropy_coefficient: 0.01
+    value_coefficient: 0.5
+    max_grad_norm: 1.0
+    episodes_per_world: 2
+    max_steps_per_episode: 4
+    temperature: 1.0
+    normalize_advantages: true
+    shuffle_worlds_each_epoch: true
+    evaluation_action_selection: argmax
+    evaluation_branch_width: 3
+    heuristic_prior_weight: 1.0
+
+# Frozen extension protocol for the reviewer-driven evidence upgrade.  The
+# future ICEWS14 file is copied to the ledger but never participates in task
+# selection, candidate generation, policy fitting, checkpoint choice, or
+# threshold selection.
+evidence_upgrade:
+  protocol_version: temporal_shift_and_mechanism_confirmation_v2
+  evidence_tier: PREREGISTERED_CONFIRMATION_EXTENSION
+  base_seed: 2026080701
+  algorithm_seeds: [3001, 4001, 5001, 6001, 7001]
+  temporal:
+    sources:
+      - dataset: ICEWS14
+        train_url: https://raw.githubusercontent.com/INK-USC/RE-Net/master/data/ICEWS14/train.txt
+        test_url: https://raw.githubusercontent.com/INK-USC/RE-Net/master/data/ICEWS14/test.txt
+        stat_url: https://raw.githubusercontent.com/INK-USC/RE-Net/master/data/ICEWS14/stat.txt
+      - dataset: ICEWS18
+        train_url: https://raw.githubusercontent.com/INK-USC/RE-Net/master/data/ICEWS18/train.txt
+        test_url: https://raw.githubusercontent.com/INK-USC/RE-Net/master/data/ICEWS18/test.txt
+        stat_url: https://raw.githubusercontent.com/INK-USC/RE-Net/master/data/ICEWS18/stat.txt
+    time_quantiles: [0.35, 0.55, 0.72, 1.0]
+    target_relation_count: 12
+    training_task_count: 6
+    validation_task_count: 2
+    test_task_count: 4
+    max_positive_per_role:
+      D_gen: 64
+      D_pol: 32
+      D_val: 32
+      D_id_test: 32
+      D_ood_test: 64
+    negative_multiplier: 3
+    network_atom_count: 8
+    body_relation_count: 5
+    candidate_count: 24
+    support_threshold: 0.01
+    refit_budget: 4
+    robust_severity: 0.35
+  actor_critic:
+    hidden_dim: 64
+    actor_learning_rate: 0.003
+    critic_learning_rate: 0.005
+    gamma: 0.95
+    n_step: 3
+    entropy_coefficient: 0.01
+    value_coefficient: 0.5
+    max_grad_norm: 1.0
+    episodes_per_world: 2
+    max_steps_per_episode: 4
+    temperature: 1.0
+    normalize_advantages: true
+    shuffle_worlds_each_epoch: true
+    evaluation_action_selection: argmax
+    evaluation_branch_width: 2
+    heuristic_prior_weight: 1.0
+  mln:
+    regularization_strength: 0.05
+    max_iterations: 150
+    convergence_tolerance: 0.0000001
+    exact_inference_max_atoms: 8
+    gibbs_burn_in: 80
+    gibbs_samples: 160
+    gibbs_thinning: 2
+  objective:
+    lambda_rob: 0.5
+    worst_alpha: 0.34
+    complexity_penalty_weight: 0.003
+    rule_count_weight: 1.0
+    literal_count_weight: 0.12
+    depth_weight: 0.08
+  baselines:
+    beam_width: 3
+    greedy_branch_width: 3
+    ranker_samples_per_world: 8
+    ranker_l2: 0.1
+    neural_ranker_hidden_dim: 32
+    neural_ranker_epochs: 120
+    neural_ranker_learning_rate: 0.01
+  conditional_removal:
+    context_subset_count: 4
+    context_seed: 22026
+    bootstrap_repeats: 300
+    bootstrap_seed: 23026
+    confidence_level: 0.95
+    retain_threshold: 0.0
+    context_inclusion_probability: 0.5
+    algorithm_seeds: [3001, 4001, 5001, 6001, 7001]
+  statistics:
+    bootstrap_repeats: 5000
+    bootstrap_seed: 24026
+    confidence_level: 0.95
+  efficiency_control:
+    evidence_tier: DEVELOPMENT_EFFICIENCY_AUDIT
+    algorithm_seeds: [3001]
+    refit_budgets: [1, 2, 4, 8, 16]
+    exhaustive_initial_action_limit: 24
+  synthetic_mask_ablation:
+    protocol_version: fixed_synthetic_mask_mechanism_check_v1
+    base_world_seed: 2026080717
+    worlds_per_difficulty: 3
+    difficulties: [Easy, Medium, Hard]
+    algorithm_seeds: [8101, 9101, 10101]
+    episodes_per_world: 1
+    max_steps_per_episode: 4
+    bootstrap_repeats: 5000
+    bootstrap_seed: 2026080817
